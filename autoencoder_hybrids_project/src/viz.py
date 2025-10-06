@@ -42,6 +42,9 @@ def tsne_or_pca(latents: np.ndarray, labels: np.ndarray,
     if method == "pca":
         reducer = PCA(n_components=2)
     else:
-        reducer = TSNE(n_components=2, random_state=42)
+        # Force CPU usage for t-SNE to avoid MPS-related segfault
+        import os
+        os.environ['OMP_NUM_THREADS'] = '1'
+        reducer = TSNE(n_components=2, random_state=42, n_jobs=1, method='barnes_hut')
 
     return reducer.fit_transform(latents), labels
